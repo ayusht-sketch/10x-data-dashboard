@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-brand" aria-label="Data Dashboard home">
+                <span class="nav-brand-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="6" y1="20" x2="6" y2="12"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="18" y1="20" x2="18" y2="14"></line>
+                    </svg>
+                </span>
+                <span class="nav-brand-text">Data Dashboard</span>
+            </a>
+
+            <div class="nav-actions">
+                <div id="dataset-indicator" class="dataset-indicator" aria-live="polite" title="No dataset loaded">
+                    <span class="dataset-dot" aria-hidden="true"></span>
+                    <span class="dataset-label">No dataset loaded</span>
+                </div>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme" type="button">
+                    <svg class="icon icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                    </svg>
+                    <svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="offline-banner" class="offline-banner" role="alert" hidden>
+        <svg class="offline-banner-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div class="offline-banner-text">
+            <strong>Can't reach the server.</strong>
+            <span>Check your connection and try again.</span>
+        </div>
+        <button id="offline-retry" class="offline-banner-btn" type="button">Retry</button>
+    </div>
+
+    <main id="main-content" class="main" tabindex="-1">
+        <section class="card upload-section section-upload" aria-labelledby="upload-heading">
+            <h2 id="upload-heading" class="section-title">Upload Data</h2>
+            <p class="section-subtitle">Drop a CSV file here or browse to upload</p>
+
+            <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop CSV file here or press enter to browse">
+                <svg class="drop-icon" xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19a4.5 4.5 0 1 0-1.2-8.84 6 6 0 1 0-11.3 2.34A4 4 0 0 0 6 19h11.5z"></path>
+                    <polyline points="9 13 12 10 15 13"></polyline>
+                    <line x1="12" y1="10" x2="12" y2="18"></line>
+                </svg>
+                <p class="drop-text">Drag &amp; drop your CSV here</p>
+                <p class="drop-hint">or</p>
+                <button id="browse-btn" class="btn btn-primary" type="button">Browse files</button>
+                <input id="file-input" class="visually-hidden" type="file" accept=".csv" />
+                <p id="file-name" class="file-name" aria-live="polite"></p>
+            </div>
+
+            <div id="upload-error" class="upload-error" role="alert" hidden>
+                <svg class="upload-error-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div class="upload-error-body">
+                    <strong class="upload-error-title">Couldn't upload file</strong>
+                    <p class="upload-error-message" id="upload-error-message"></p>
+                    <p class="upload-error-detail" id="upload-error-detail" hidden></p>
+                </div>
+                <button id="upload-error-dismiss" class="upload-error-dismiss" type="button" aria-label="Dismiss error">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <div class="section-divider" role="presentation" aria-hidden="true"></div>
+
+        <section class="card table-section" aria-labelledby="table-heading">
+            <h2 id="table-heading" class="section-title">Data Preview</h2>
+            <p class="section-subtitle">Your uploaded data will appear here</p>
+
+            <div class="table-wrapper">
+                <table id="data-table" class="data-table" aria-describedby="table-placeholder">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+                <div id="table-placeholder" class="placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
+                    </svg>
+                    <p>No data uploaded yet</p>
+                </div>
+            </div>
+
+            <div id="table-pagination" class="table-pagination" hidden>
+                <span id="table-pagination-info" class="table-pagination-info" aria-live="polite"></span>
+                <div class="table-pagination-controls">
+                    <button id="table-prev" class="pagination-btn" type="button" aria-label="Previous page">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span>Previous</span>
+                    </button>
+                    <button id="table-next" class="pagination-btn" type="button" aria-label="Next page">
+                        <span>Next</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider" role="presentation" aria-hidden="true"></div>
+
+        <section class="card query-section" aria-labelledby="query-heading">
+            <h2 id="query-heading" class="section-title">Ask Your Data</h2>
+            <p class="section-subtitle">Ask questions about your data in plain English</p>
+
+            <div class="chat">
+                <div id="chat-log" class="chat-log" aria-live="polite">
+                    <div class="chat-empty">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <p>Start a conversation with your data.</p>
+                    </div>
+                </div>
+
+                <div id="chat-loading" class="chat-loading" hidden>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="chat-loading-text">Thinking…</span>
+                </div>
+
+                <form id="query-form" class="chat-form" autocomplete="off">
+                    <input
+                        id="query-input"
+                        class="chat-input"
+                        type="text"
+                        placeholder="Ask your data..."
+                        aria-label="Ask your data"
+                    />
+                    <button id="query-send" class="btn btn-primary chat-send" type="submit" aria-label="Send message">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                        <span>Send</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <span class="footer-brand">Data Dashboard</span>
+            <a class="footer-link" href="mailto:tools@1to10x.com?subject=Dashboard%20Issue&amp;body=Describe%20what%20you%20were%20doing%20and%20what%20went%20wrong%3A%0A%0A---%0ABrowser%3A%20%0AURL%3A%20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                Report an issue
+            </a>
+        </div>
+    </footer>
+
+    <template id="spinner-template">
+        <span class="spinner" role="status" aria-label="Loading"></span>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
